@@ -1,0 +1,78 @@
+# -*- coding: utf-8 -*-
+"""生成可部署至 Cloudflare Pages / GitHub Pages 等纯静态平台的 dist/ 目录。
+
+特性：
+- 仅复制前端必需文件（index.html、static/*），自动排除 server.py / start.bat / 本地隐私 JSON。
+- 将 data/articles、data/experience、data/books 打包为纯 ASCII 文件名的 data/content.json，
+  避免中文文件名在部分 CDN / Pretty URLs 规则下的 308 重定向或编码问题，同时让全文搜索秒开。
+- 仅依赖 Python 标准库，既可在本机运行，也可直接在 Cloudflare Pages 构建命令中执行：
+    python3 website/tools/build_static.py
+  输出目录填：dist
+"""
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]  # .../pain-v2/website
+PROJECT_DIR = ROOT.parent                   # .../pain-v2
+DIST_DIR = PROJECT_DIR / "dist"
+
+SUBDIRS = ("articles", "experience", "books")
+ALLOWED_EXTS = {".html", ".txt", ".md"}
+
+ROBOTS_TXT = """User-agent: *
+Allow: /
+"""
+
+CF_HEADERS = """/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/static/*
+  Cache-Control: public, max-age=3600
+
+/data/content.json
+  Cache-Control: public, max-age=300
+"""
+
+
+def main() -> None:
+    if DIST_DIR.exists():
+        shutil.rmtree(DIST_DIR)
+    (DIST_DIR / "static").mkdir(parents=True, exist_ok=True)
+    (DIST_DIR / "data").mkdir(parents=True, exist_ok=True)
+
+    # 1. 复制入口页与静态资源
+    shutil.copy2(ROOT / "index.html", DIST_DIR / "index.html")
+    for item in sorted((ROOT / "static").iterdir()):
+        if item.is_file():
+            shutil.copy2(item, DIST_DIR / "static" / item.name)
+
+    # 2. 打包全部公开内容为纯 ASCII 路径的 data/content.json（绝不包含用户个人日记/测评 JSON）
+    content_map: dict[str, str] = {}
+    for sub in SUBDIRS:
+        sub_dir = ROOT / "data" / sub
+        if not sub_dir.is_dir():
+            continue
+        for p in sorted(sub_dir.iterdir()):
+            if p.is_file() and p.suffix.lower() in ALLOWED_EXTS:
+                content_map[f"{sub}/{p.name}"] = p.read_text(encoding="utf-8")
+
+    bundle_path = DIST_DIR / "data" / "content.json"
+    bundle_path.write_text(
+        json.dumps(content_map, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+    # 3. 写入 Cloudflare Pages 辅助文件
+    (DIST_DIR / "robots.txt").write_text(ROBOTS_TXT, encoding="utf-8")
+    (DIST_DIR / "_headers").write_text(CF_HEADERS, encoding="utf-8")
+
+    total_kb = sum(p.stat().st_size for p in DIST_DIR.rglob("*") if p.is_file()) // 1024
+    print(f"OK -> {DIST_DIR}")
+    print(f"Bundled content entries: {len(content_map)} ({bundle_path.stat().st_size // 1024} KB)")
+    print(f"Total dist size: {total_kb} KB")
+
+
+if __name__ == "__main__":
+    main()

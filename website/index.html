@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="warm" data-font="md">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="慢性疼痛自助站 2.0：专为慢性疼痛与慢性头痛患者设计的低刺激疗愈空间。包含疼痛科学交互实验室、此刻发作急救舱、CBT与正念八周伴行、标准化测评与就诊摘要工具。">
+<title>慢性疼痛自助站 · 知识、实验与陪伴</title>
+<link rel="stylesheet" href="static/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23b2542d'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='serif'>愈</text></svg>">
+</head>
+<body>
+
+<!-- 顶部阅读进度条（文章页自动激活） -->
+<div class="read-progress-bar" id="readProgressBar" aria-hidden="true"></div>
+
+<!-- ==================== 顶部导航 ==================== -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo" onclick="openPage('home')" role="button" tabindex="0" aria-label="返回首页">
+      <div class="logo-mark">愈</div>
+      <div class="logo-text">
+        <b>慢性疼痛自助站</b>
+        <span>知识 · 实验 · 陪伴</span>
+      </div>
+    </div>
+
+    <nav class="main-nav" id="nav" aria-label="主导航">
+      <a class="nav-link active" data-page="home">首页</a>
+      <a class="nav-link" data-page="learn">知识库</a>
+      <a class="nav-link" data-page="lab">科学实验</a>
+      <a class="nav-link" data-page="tools">自助工作台</a>
+      <a class="nav-link" data-page="assess">测评表</a>
+      <a class="nav-link" data-page="experience">站主经历</a>
+      <a class="nav-link" data-page="books">书库</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="searchOpenBtn" onclick="openSearchModal()" title="全文搜索 (Ctrl+K)" aria-label="全文搜索">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      </button>
+      <button class="icon-btn" id="comfortBtn" onclick="toggleComfortMenu()" title="护眼模式与字号设置" aria-label="护眼模式与字号设置">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="sos-pill" onclick="openRescue()" title="此刻正在剧烈疼痛或焦虑？点此进入低刺激急救陪伴舱">
+        <span class="sos-dot"></span>此刻很疼
+      </button>
+      <button class="nav-toggle" id="navToggle" aria-label="展开菜单">☰</button>
+    </div>
+  </div>
+
+  <!-- 护眼与阅读舒适度弹出面板 -->
+  <div class="comfort-popover" id="comfortPopover" hidden>
+    <div class="comfort-group">
+      <div class="comfort-label">护眼主题（发作期推荐低光模式）</div>
+      <div class="comfort-options">
+        <button class="comfort-chip" data-theme-pick="warm" onclick="setTheme('warm')">暖纸日间</button>
+        <button class="comfort-chip" data-theme-pick="lowlight" onclick="setTheme('lowlight')">偏头痛低光</button>
+        <button class="comfort-chip" data-theme-pick="sage" onclick="setTheme('sage')">静谧深林</button>
+      </div>
+    </div>
+    <div class="comfort-group">
+      <div class="comfort-label">阅读字号</div>
+      <div class="comfort-options">
+        <button class="comfort-chip" data-font-pick="sm" onclick="setFontSize('sm')">紧凑</button>
+        <button class="comfort-chip" data-font-pick="md" onclick="setFontSize('md')">标准</button>
+        <button class="comfort-chip" data-font-pick="lg" onclick="setFontSize('lg')">舒享大字</button>
+      </div>
+    </div>
+    <p class="comfort-hint">提示：偏头痛低光模式会降低屏幕蓝光与对比刺激，并柔化界面动效。</p>
+  </div>
+</header>
+
+<main id="mainContent">
+
+<!-- ==================== 首页 ==================== -->
+<div id="page-home">
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">
+        <span>致每一个与疼痛共处的你</span>
+        <span class="dot">·</span>
+        <span>v2.0 疗愈工作台</span>
+      </div>
+      <h1>疼痛是真的，<br><em>希望也是真的</em></h1>
+      <p class="lead">这是一个为慢性疼痛与慢性头痛患者而建的自助站。这里没有"忍一忍就好"，只有现代疼痛神经科学、可交互的原理实验、经过验证的自助工具，和一个同样在疼的同路人。</p>
+      <p class="quote">Free us to catch life, but not to be tripped in pain.</p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#" data-page="learn">开启学习路线图</a>
+        <button class="btn btn-calm" onclick="openRescue()">此刻正在疼？打开陪伴舱</button>
+        <a class="btn btn-ghost" href="#" data-page="lab">体验「大脑警报器」实验</a>
+      </div>
+
+      <!-- 护眼快捷提示条 -->
+      <div class="hero-comfort-bar">
+        <span>屏幕太刺眼？</span>
+        <button class="link-btn" onclick="toggleLowLightQuick()" id="quickLowLightBtn">一键切换「偏头痛护眼低光」</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 个人今日状态仪表盘（有本地数据时更丰富，无数据时给出温和引导） -->
+  <section class="section section-compact">
+    <div class="container">
+      <div class="dashboard-strip" id="homeDashboard"></div>
+    </div>
+  </section>
+
+  <!-- 此刻状态分流 -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">你此刻最需要哪一种支持？</h2>
+          <p class="section-sub">不必一次看完所有东西，按你现在的状态，选一扇门进去。</p>
+        </div>
+      </div>
+      <div class="grid-4">
+        <button class="card state-card accent-terracotta" onclick="openRescue()">
+          <span class="state-tag">急救 · 3 分钟</span>
+          <h3>"现在疼得厉害，脑子一团乱"</h3>
+          <p>进入低刺激陪伴舱：跟着视觉呼吸球慢下来，走一遍 R.A.I.N. 观察卡或感官着陆。</p>
+          <span class="card-arrow">进入陪伴舱 →</span>
+        </button>
+
+        <a class="card state-card accent-sage" href="#" data-page="lab">
+          <span class="state-tag">交互实验 · 2 分钟</span>
+          <h3>"检查都正常，为什么还是这么疼？"</h3>
+          <p>亲手调节大脑预测警报器，用眼睛看懂中枢敏化与心因性疼痛的真实机制。</p>
+          <span class="card-arrow">打开科学实验 →</span>
+        </a>
+
+        <a class="card state-card accent-gold" href="#" data-page="tools">
+          <span class="state-tag">每日行动 · 30 秒</span>
+          <h3>"想把疼痛管起来、找回生活节奏"</h3>
+          <p>记录疼痛日记与小胜利、做 CBT 思维检验、跟练八周正念计划，或生成就诊报告。</p>
+          <span class="card-arrow">打开自助工作台 →</span>
+        </a>
+
+        <a class="card state-card accent-slate" href="#" data-page="article" data-id="就医指南">
+          <span class="state-tag">就医 · 自查</span>
+          <h3>"要不要去医院？该挂什么科？"</h3>
+          <p>红旗危险信号自查、就诊前准备清单、如何找到靠谱的医生与心理咨询师。</p>
+          <span class="card-arrow">查看就医指南 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 全站六大模块导览 -->
+  <section class="section section-tinted">
+    <div class="container">
+      <h2 class="section-title">本站的六个核心空间</h2>
+      <p class="section-sub">理解机制 → 看见规律 → 实操练习 → 长期追踪 → 真实陪伴。</p>
+      <div class="grid-3">
+        <a class="card nav-card" href="#" data-page="learn">
+          <div class="card-kicker">01 · 学习地图</div>
+          <h3>知识库（11 篇）</h3>
+          <p>按 4 个阶段编排：从疼痛神经科学、中枢敏化，到核心实操 <b>CBT 与正念</b>，再到用药、作息与亲友陪伴。</p>
+        </a>
+        <a class="card nav-card" href="#" data-page="lab">
+          <div class="card-kicker">02 · 互动演示</div>
+          <h3>疼痛科学实验室</h3>
+          <p>把现代疼痛预测加工理论做成可拖动滑块的互动模型，直观理解「警报阈值」与「痛-恐-避循环」。</p>
+        </a>
+        <a class="card nav-card" href="#" data-page="tools">
+          <div class="card-kicker">03 · 行动工具</div>
+          <h3>自助工作台（6 件套）</h3>
+          <p>疼痛日记与诱因洞察、CBT 思维记录、呼吸引导计时器、睡眠效率、<b>八周伴行打卡</b>与<b>就诊沟通单</b>。</p>
+        </a>
+        <a class="card nav-card" href="#" data-page="assess">
+          <div class="card-kicker">04 · 量化追踪</div>
+          <h3>标准化测评表</h3>
+          <p>BPI 疼痛、PHQ-9 抑郁、GAD-7 焦虑与咨询初筛表；带历史分数趋势图、危机提醒与隐私本地保存。</p>
+        </a>
+        <a class="card nav-card" href="#" data-page="experience">
+          <div class="card-kicker">05 · 同路人</div>
+          <h3>站主的个人经历</h3>
+          <p>从 2023 年下半年开始头疼，到学会与疼痛共存并好好生活。一段真实的心因性疼痛经历与十条认知复盘。</p>
+        </a>
+        <a class="card nav-card" href="#" data-page="books">
+          <div class="card-kicker">06 · 深度阅读</div>
+          <h3>书库精读</h3>
+          <p>知识即镇痛。精读《疼痛的真相》全书导读与选书指南——疼痛是人体的保卫者，不是疾病探测仪。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 三句话 -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">给正在疼的你三句话</h2>
+      <div class="grid-3" style="margin-top:20px">
+        <div class="card quote-card">
+          <h3>你的疼痛是真的</h3>
+          <p>检查正常不代表疼痛不存在。"心因性"绝不等于"矫情"或"想象的"，神经系统发出的每一分痛感都真实不打折。</p>
+        </div>
+        <div class="card quote-card">
+          <h3>这不是你的错</h3>
+          <p>慢性疼痛是神经系统的可塑性改变，与意志力、品格无关。你不需要为生病道歉，也不必向任何人证明自己有多痛。</p>
+        </div>
+        <div class="card quote-card">
+          <h3>可以学着带着它生活</h3>
+          <p>我们的目标不只是等待疼痛归零，而是夺回生活的主动权——带着它去上课、工作、去爱、去感受风。这就是本站想陪你看见的路。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 知识库（四阶段学习地图） ==================== -->
+<div id="page-learn" hidden>
+  <section class="section">
+    <div class="container">
+      <div class="page-head-row">
+        <div>
+          <h2 class="section-title">知识库 · 四阶段学习地图</h2>
+          <p class="section-sub">建议按阶段顺序阅读，每读完一篇可勾选「已读」追踪自己的学习进度。</p>
+        </div>
+        <div class="learn-progress-pill" id="learnProgressPill">已读 0 / 11 篇</div>
+      </div>
+      <div id="learnStages"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 文章阅读器（双栏：正文 + 悬浮目录） ==================== -->
+<div id="page-article" hidden>
+  <div class="container container-wide">
+    <div class="reader-topbar">
+      <div class="breadcrumb">
+        <a href="#" data-page="learn">知识库</a> <span>/</span> <span id="articleCrumbTitle">正文</span>
+      </div>
+      <div class="reader-meta-actions">
+        <span class="meta-chip" id="articleReadTime">约 5 分钟</span>
+        <button class="btn btn-small btn-ghost" id="markReadBtn" onclick="toggleCurrentArticleRead()">标记为已读</button>
+      </div>
+    </div>
+
+    <div class="reader-layout">
+      <article class="reader-main">
+        <div class="article-body" id="articleBody"></div>
+        <div class="article-pager" id="articlePager"></div>
+        <div id="articleRelated"></div>
+      </article>
+      <aside class="reader-toc-wrap" aria-label="文章目录">
+        <div class="reader-toc" id="articleToc"></div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== 疼痛科学交互实验室 ==================== -->
+<div id="page-lab" hidden>
+  <section class="section">
+    <div class="container">
+      <div class="page-head-row">
+        <div>
+          <h2 class="section-title">疼痛科学交互实验室</h2>
+          <p class="section-sub">呼应「知识即镇痛（Explain Pain）」：用直观的互动模型，看见大脑如何决定「疼不疼」以及「疼多重」。</p>
+        </div>
+      </div>
+      <div id="labRoot"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 自助工作台（6大工具） ==================== -->
+<div id="page-tools" hidden>
+  <section class="section">
+    <div class="container">
+      <div class="page-head-row">
+        <div>
+          <h2 class="section-title">自助工作台</h2>
+          <p class="section-sub">所有记录均保存在你自己的电脑或浏览器本地，不上传任何第三方服务器。</p>
+        </div>
+        <div class="backup-actions">
+          <button class="btn btn-small btn-ghost" onclick="exportAllBackup()">备份全部数据 (JSON)</button>
+          <button class="btn btn-small btn-ghost" onclick="triggerImportBackup()">导入备份</button>
+          <input type="file" id="backupFileInput" accept=".json" hidden onchange="importAllBackup(this)">
+        </div>
+      </div>
+
+      <div class="tool-tabs" role="tablist">
+        <button class="tool-tab active" data-tool="diary" onclick="showTool('diary', this)">疼痛日记</button>
+        <button class="tool-tab" data-tool="thought" onclick="showTool('thought', this)">思维记录表</button>
+        <button class="tool-tab" data-tool="plan" onclick="showTool('plan', this)">八周伴行计划</button>
+        <button class="tool-tab" data-tool="timer" onclick="showTool('timer', this)">正念计时器</button>
+        <button class="tool-tab" data-tool="sleep" onclick="showTool('sleep', this)">睡眠效率</button>
+        <button class="tool-tab" data-tool="report" onclick="showTool('report', this)">就诊沟通单</button>
+      </div>
+
+      <!-- 1. 疼痛日记（升级版） -->
+      <div class="tool-panel" id="tool-diary">
+        <div class="panel-head">
+          <div>
+            <h3>疼痛日记与诱因洞察</h3>
+            <p class="tool-desc">每天 30 秒。快速点选部位与诱因，记录下今天依然完成的一件小事。系统会自动监测本月用药天数并挖掘诱因规律。</p>
+          </div>
+          <div class="panel-head-actions">
+            <button class="btn btn-small btn-ghost" onclick="exportDiary()">导出 CSV</button>
+          </div>
+        </div>
+
+        <div class="diary-form-card">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="diaryDate">日期</label>
+              <input type="date" id="diaryDate">
+            </div>
+            <div class="form-group">
+              <label for="diaryPain">疼痛强度：<b id="painVal" class="accent-num">5</b> / 10</label>
+              <input type="range" id="diaryPain" class="q-slider" min="0" max="10" value="5" oninput="document.getElementById('painVal').textContent=this.value">
+            </div>
+            <div class="form-group">
+              <label for="diaryMood">情绪状态：<b id="moodVal" class="accent-num">5</b> / 10</label>
+              <input type="range" id="diaryMood" class="q-slider slider-mood" min="0" max="10" value="5" oninput="document.getElementById('moodVal').textContent=this.value">
+            </div>
+            <div class="form-group">
+              <label for="diarySleep">昨夜睡眠（小时）</label>
+              <input type="number" id="diarySleep" step="0.5" min="0" max="24" placeholder="例如 7.5">
+            </div>
+            <div class="form-group">
+              <label for="diaryMedicine">止痛/急性用药（没吃留空）</label>
+              <input type="text" id="diaryMedicine" placeholder="例如：布洛芬 1 粒">
+            </div>
+            <div class="form-group">
+              <label for="diaryWin">今天带着疼痛仍完成的小事（小胜利）</label>
+              <input type="text" id="diaryWin" placeholder="例如：散步了15分钟、读完两页书…">
+            </div>
+          </div>
+
+          <div class="tag-picker-block">
+            <label>疼痛部位快选（可多选）</label>
+            <div class="tag-chips" id="siteChips"></div>
+          </div>
+
+          <div class="tag-picker-block">
+            <label>可能诱因快选（可多选，也可在下方补充）</label>
+            <div class="tag-chips" id="triggerChips"></div>
+            <input type="text" id="diaryTriggers" class="mt-8" placeholder="补充其他诱因（可选）…">
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" id="diarySaveBtn" onclick="addDiary()">保存今日记录</button>
+          </div>
+        </div>
+
+        <!-- 智能统计与用药水位条 -->
+        <div class="insight-grid" id="diaryInsights"></div>
+
+        <!-- 双曲线趋势图 -->
+        <div class="chart-card">
+          <div class="chart-head">
+            <div class="chart-title">疼痛与情绪变化趋势</div>
+            <div class="chart-controls">
+              <button class="chip-btn active" data-range="14" onclick="setDiaryRange(14, this)">近 14 条</button>
+              <button class="chip-btn" data-range="30" onclick="setDiaryRange(30, this)">近 30 条</button>
+              <button class="chip-btn" data-range="999" onclick="setDiaryRange(999, this)">全部</button>
+            </div>
+          </div>
+          <div class="chart-legend">
+            <span><i class="legend-dot" style="background:var(--primary)"></i>疼痛强度 (0-10)</span>
+            <span><i class="legend-dot" style="background:var(--accent)"></i>情绪状态 (0-10)</span>
+            <span><i class="legend-dot legend-pill"></i>当日有用药</span>
+          </div>
+          <svg id="diaryChart" class="chart-svg"></svg>
+        </div>
+
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr><th>日期</th><th>疼痛</th><th>部位 / 诱因</th><th>用药</th><th>睡眠</th><th>情绪</th><th>今日小胜利</th><th></th></tr>
+            </thead>
+            <tbody id="diaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. 思维记录表（CBT） -->
+      <div class="tool-panel" id="tool-thought" hidden>
+        <h3>思维记录表（CBT 核心工具）</h3>
+        <p class="tool-desc">当一个灾难化念头让你瞬间绝望、浑身紧绷时，把它写下来走一遍证据检验。点击下方常见的「认知陷阱」标签可快速识别。方法详见<a href="#" data-page="article" data-id="认知行为疗法">《认知行为疗法》</a>。</p>
+
+        <div class="tag-picker-block">
+          <label>常见疼痛认知陷阱（勾选你此刻察觉到的）</label>
+          <div class="tag-chips" id="distortionChips"></div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group form-full"><label for="trSituation">1. 情境：何时何地发生了什么？疼到几分？</label><textarea id="trSituation" placeholder="例如：晚上 10 点准备复习，后脑勺又开始发紧，疼到 6/10…"></textarea></div>
+          <div class="form-group form-full"><label for="trThought">2. 自动想法：脑子里闪过的那句原话</label><textarea id="trThought" placeholder="例如：我肯定一辈子都好不了了，这次考试全完了…"></textarea></div>
+          <div class="form-group"><label for="trEmotion">3. 此刻情绪名称</label><input type="text" id="trEmotion" placeholder="例如：恐惧、绝望、烦躁"></div>
+          <div class="form-group"><label for="trIntensityBefore">检验前情绪强度：<b id="trBeforeVal" class="accent-num">75</b>%</label><input type="range" id="trIntensityBefore" class="q-slider" min="0" max="100" step="5" value="75" oninput="document.getElementById('trBeforeVal').textContent=this.value"></div>
+          <div class="form-group form-full"><label for="trEvidence">4. 证据检验：支持与反对的事实是什么？如果是好朋友这样想，我会对他说什么？</label><textarea id="trEvidence" placeholder="事实是：以前疼到 6 分时，休息一晚或做完呼吸后往往会回落；我过去依然顺利考过很多次试…"></textarea></div>
+          <div class="form-group form-full"><label for="trAlternative">5. 更平衡的想法（不必强行正能量，只需更贴近事实）</label><textarea id="trAlternative" placeholder="例如：今晚确实很难受，我需要降低今晚的目标先睡好，但这不代表以后都好不了。"></textarea></div>
+          <div class="form-group"><label for="trIntensityAfter">检验后情绪强度：<b id="trAfterVal" class="accent-num">40</b>%</label><input type="range" id="trIntensityAfter" class="q-slider slider-mood" min="0" max="100" step="5" value="40" oninput="document.getElementById('trAfterVal').textContent=this.value"></div>
+          <div class="form-group"><label for="trResult">6. 备注 / 身体感觉的变化</label><input type="text" id="trResult" placeholder="例如：肩膀松了一点，决定先听 10 分钟呼吸。"></div>
+        </div>
+        <button class="btn btn-primary" id="thoughtSaveBtn" onclick="addThoughtRecord()">保存这条思维记录</button>
+        <div id="thoughtRecords" class="mt-20"></div>
+      </div>
+
+      <!-- 3. 八周正念 & CBT 伴行计划（全新！） -->
+      <div class="tool-panel" id="tool-plan" hidden>
+        <div class="panel-head">
+          <div>
+            <h3>八周 CBT × 正念伴行计划</h3>
+            <p class="tool-desc">把知识库里最重要的两个实操模块变成每周可勾选的微小行动。不必追求满分，哪怕一周只完成一半，神经系统也在悄悄重塑。</p>
+          </div>
+          <div class="learn-progress-pill" id="planProgressPill">完成度 0%</div>
+        </div>
+        <div id="planGrid" class="plan-grid"></div>
+      </div>
+
+      <!-- 4. 正念呼吸计时器（升级版：含呼吸视觉光环） -->
+      <div class="tool-panel" id="tool-timer" hidden>
+        <h3>正念练习计时器</h3>
+        <p class="tool-desc">包含五阶段轻柔引导（安顿 → 正念呼吸 → 身体扫描 → 带着好奇观察疼痛 → 回到当下），在 1/3 与 2/3 处以柔和正弦波颂钵声轻响提醒。</p>
+        <div class="timer-wrap">
+          <div class="timer-ring-wrap">
+            <div class="timer-breath-aura" id="timerAura"></div>
+            <svg class="timer-ring" width="230" height="230" viewBox="0 0 230 230">
+              <circle class="timer-track" cx="115" cy="115" r="98"></circle>
+              <circle class="timer-progress" id="timerRing" cx="115" cy="115" r="98" stroke-dasharray="615.75" stroke-dashoffset="615.75"></circle>
+            </svg>
+            <div class="timer-center">
+              <div id="timerDisplay">10:00</div>
+              <div id="timerPhase">准备好了再开始</div>
+            </div>
+          </div>
+          <p class="timer-guide-tip" id="timerGuideTip">找一个相对舒服的姿势，不必强迫自己完全不痛，只需要允许此刻的感受在这里。</p>
+          <div class="timer-inline-setting">
+            <label for="timerMinutes">时长（分钟）</label>
+            <input type="number" id="timerMinutes" value="10" min="1" max="120" onchange="timerReset()">
+            <label class="checkbox-inline"><input type="checkbox" id="timerSound" checked> 开启轻柔提示音</label>
+          </div>
+          <div class="timer-controls">
+            <button class="btn btn-primary" onclick="timerStart()">开始练习</button>
+            <button class="btn btn-ghost" onclick="timerPause()">暂停</button>
+            <button class="btn btn-ghost" onclick="timerReset()">重置</button>
+          </div>
+          <div class="timer-presets">
+            <button class="chip-btn" onclick="setTimerPreset(3)">3 分钟急救</button>
+            <button class="chip-btn" onclick="setTimerPreset(5)">5 分钟</button>
+            <button class="chip-btn active" onclick="setTimerPreset(10)">10 分钟</button>
+            <button class="chip-btn" onclick="setTimerPreset(20)">20 分钟</button>
+            <button class="chip-btn" onclick="setTimerPreset(30)">30 分钟</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. 睡眠效率测试 -->
+      <div class="tool-panel" id="tool-sleep" hidden>
+        <h3>睡眠效率计算器（CBT-I 核心指标）</h3>
+        <p class="tool-desc">睡眠效率 = 实际睡眠时长 ÷ 在床时间。≥85% 为良好。睡不好会显著拉低大脑的疼痛警报阈值，先看看睡眠这条腿稳不稳。</p>
+        <div class="form-grid">
+          <div class="form-group"><label for="sleepTime">昨晚几点上床准备睡？</label><input type="time" id="sleepTime" value="23:00"></div>
+          <div class="form-group"><label for="wakeTime">今早几点彻底离开床？</label><input type="time" id="wakeTime" value="07:00"></div>
+          <div class="form-group"><label for="sleepFall">入睡大约花了（分钟）</label><input type="number" id="sleepFall" min="0" value="20"></div>
+          <div class="form-group"><label for="sleepAwake">半夜醒来累计（分钟）</label><input type="number" id="sleepAwake" min="0" value="10"></div>
+        </div>
+        <button class="btn btn-primary" onclick="calcSleep()">计算睡眠效率</button>
+        <div id="sleepResult"></div>
+      </div>
+
+      <!-- 6. 就诊沟通单生成器（全新！） -->
+      <div class="tool-panel" id="tool-report" hidden>
+        <div class="panel-head">
+          <div>
+            <h3>一键生成「就诊沟通单」</h3>
+            <p class="tool-desc">看医生往往只有短短几分钟，紧张时很容易漏掉关键信息。这里会自动汇总你近 30 天的疼痛日记、用药天数、高频诱因与最新测评分数，支持直接打印或复制给医生/咨询师。</p>
+          </div>
+          <div class="panel-head-actions">
+            <button class="btn btn-small btn-ghost" onclick="copyDoctorReport()">复制纯文本</button>
+            <button class="btn btn-small btn-primary" onclick="window.print()">打印 / 存为 PDF</button>
+          </div>
+        </div>
+
+        <div class="form-grid no-print">
+          <div class="form-group"><label for="repGoal">本次就诊最想问医生的 1~3 个问题</label><textarea id="repGoal" placeholder="例如：1. 我目前的用药频率是否有药物过度使用风险？2. 是否适合尝试预防性治疗方案？" oninput="renderDoctorReport()"></textarea></div>
+          <div class="form-group"><label for="repHistory">既往检查 / 诊断或正在服用的规律药物（可选）</label><textarea id="repHistory" placeholder="例如：2025年头颅核磁正常；曾尝试过某某药物…" oninput="renderDoctorReport()"></textarea></div>
+        </div>
+
+        <div class="report-sheet" id="doctorReportSheet"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 测评表 ==================== -->
+<div id="page-assess" hidden>
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">标准化测评表</h2>
+      <p class="section-sub">科学量表自评与趋势追踪：所有作答与结果仅保存在本地，不上传。完成后会自动同步到「就诊沟通单」。</p>
+      <div class="tool-tabs">
+        <button class="tool-tab active" onclick="showAssessTab('forms', this)">选择量表</button>
+        <button class="tool-tab" onclick="showAssessTab('history', this)">历史记录与趋势</button>
+      </div>
+      <div id="assessForms"></div>
+      <div id="assessHistory" hidden></div>
+      <div id="assessView" hidden></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 站主个人经历 ==================== -->
+<div id="page-experience" hidden>
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">站主的个人经历</h2>
+      <p class="section-sub">我也是慢性疼痛患者。把这段曲折又真实的经历写下来，希望让你知道自己并不孤单。</p>
+      <div class="callout callout-info">
+        <p style="margin:0"><b>站主的话：</b>我的梦想是找到高效的解决"在目前检测水平下判定为非器质性原因的严重影响生活的头部疼痛问题"的办法，并把它传播出去。我不可能替代专业医生或心理咨询师——如果身体的确不适，请去大医院寻找专业医生或正规执照心理咨询机构，并且<b>请答应我一定要坚持下去</b>，不因为一两个月没效果就放弃。</p>
+      </div>
+      <div id="expList" class="grid-2" style="margin-top:24px"></div>
+      <div id="expReader"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 书库 ==================== -->
+<div id="page-books" hidden>
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title">书库精读</h2>
+      <p class="section-sub">知识即镇痛：了解疼痛，本身就是治疗的一部分。先从第一本开始。</p>
+      <div id="booksGrid" class="grid-2"></div>
+      <div id="booksDetail" hidden></div>
+      <div class="callout callout-info" style="margin-top:26px">
+        <p style="margin:0"><b>版权说明：</b>书库页面为本站编写的导读、概览与读书笔记，帮助你判断是否购买原书；受版权保护的原文仅作少量引用，建议支持正版。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<!-- ==================== 页脚 ==================== -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-title">慢性疼痛自助站</div>
+      <p style="line-height:1.9">一个慢性疼痛患者为同路人建立的自助站。<br>Free us to catch life,<br>but not to be tripped in pain.</p>
+    </div>
+    <div>
+      <div class="footer-title">核心空间</div>
+      <div class="footer-links">
+        <a href="#" data-page="learn">知识库学习地图</a>
+        <a href="#" data-page="lab">疼痛科学实验室</a>
+        <a href="#" data-page="tools">自助工作台</a>
+        <a href="#" data-page="assess">标准化测评表</a>
+        <a href="#" data-page="experience">站主的个人经历</a>
+        <a href="#" data-page="books">书库精读</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-title">紧急求助</div>
+      <div class="footer-links">
+        <a href="#" onclick="openRescue();return false;">打开「此刻很疼」急救陪伴舱</a>
+        <a href="#" data-page="article" data-id="就医指南">心理危机热线与就医指南</a>
+        <a href="#" data-page="article" data-id="给家人朋友的话">转给家人朋友看的话</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-title">重要提醒</div>
+      <p style="line-height:1.9;font-size:13px">本站提供疼痛科普与自助工具，<b>不能替代医生的诊断与处方</b>。身体不适请前往正规医院；寻医与心理咨询请坚持下去，不要因一两个月没效果就放弃。</p>
+    </div>
+  </div>
+  <div class="footer-note">
+    © 2026 慢性疼痛自助站 v2.0 ｜ 参考资料包括现代疼痛神经科学文献与《疼痛的真相》（蒙蒂·莱曼）等公开出版物 ｜
+    所有个人数据仅存于本机/浏览器，不上传服务器 ｜ 本站不提供医疗诊断，不销售任何药品或疗程。
+  </div>
+</footer>
+
+<!-- ==================== 「此刻很疼」全屏低刺激急救陪伴舱 ==================== -->
+<div class="modal-backdrop rescue-backdrop" id="rescueOverlay" hidden role="dialog" aria-modal="true" aria-label="疼痛发作急救陪伴舱">
+  <div class="rescue-shell">
+    <div class="rescue-header">
+      <div>
+        <div class="rescue-kicker">低刺激发作陪伴舱</div>
+        <h2>慢下来，你现在是安全的</h2>
+      </div>
+      <button class="rescue-close" onclick="closeRescue()" aria-label="关闭陪伴舱">退出 ✕</button>
+    </div>
+
+    <div class="rescue-tabs">
+      <button class="rescue-tab active" data-rtab="breath" onclick="switchRescueTab('breath', this)">呼吸锚定</button>
+      <button class="rescue-tab" data-rtab="rain" onclick="switchRescueTab('rain', this)">R.A.I.N. 观察卡</button>
+      <button class="rescue-tab" data-rtab="ground" onclick="switchRescueTab('ground', this)">5-4-3-2-1 着陆</button>
+      <button class="rescue-tab" data-rtab="redflag" onclick="switchRescueTab('redflag', this)">红旗自查 & 热线</button>
+    </div>
+
+    <div class="rescue-body" id="rescueBody"></div>
+  </div>
+</div>
+
+<!-- ==================== 全局全文搜索弹窗 (Ctrl+K) ==================== -->
+<div class="modal-backdrop" id="searchModal" hidden role="dialog" aria-modal="true" aria-label="全站搜索">
+  <div class="search-dialog">
+    <div class="search-dialog-head">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" id="globalSearchInput" placeholder="搜索全站正文：中枢敏化 / R.A.I.N. / 布洛芬 / 失眠 / 灾难化…" oninput="runGlobalSearch(this.value)">
+      <button class="btn-icon" onclick="closeSearchModal()" aria-label="关闭搜索">ESC</button>
+    </div>
+    <div class="search-dialog-body" id="globalSearchResults">
+      <div class="search-empty-hint">
+        支持检索全部 11 篇知识库文章、4 篇站主经历与 2 篇书库导读的<b>完整正文</b>。
+        <div class="search-hot-tags">
+          <span>试试搜：</span>
+          <button class="chip-btn" onclick="quickSearch('中枢敏化')">中枢敏化</button>
+          <button class="chip-btn" onclick="quickSearch('R.A.I.N.')">R.A.I.N.</button>
+          <button class="chip-btn" onclick="quickSearch('过度使用')">药物过度使用</button>
+          <button class="chip-btn" onclick="quickSearch('红旗')">红旗症状</button>
+          <button class="chip-btn" onclick="quickSearch('睡眠')">睡眠</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 轻提示 Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="static/my-api.js"></script>
+<script src="static/data.js"></script>
+<script src="static/lab.js"></script>
+<script src="static/rescue.js"></script>
+<script src="static/assess.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

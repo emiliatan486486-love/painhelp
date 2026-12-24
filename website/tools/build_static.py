@@ -9,7 +9,9 @@
     python3 website/tools/build_static.py
   输出目录填：dist
 """
+import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -28,12 +30,22 @@ CF_HEADERS = """/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
 /static/*
-  Cache-Control: public, max-age=3600
+  Cache-Control: public, max-age=31536000, immutable
 
 /data/content.json
   Cache-Control: public, max-age=300
 """
+
+
+def _short_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()[:8]
 
 
 def main() -> None:
@@ -42,11 +54,22 @@ def main() -> None:
     (DIST_DIR / "static").mkdir(parents=True, exist_ok=True)
     (DIST_DIR / "data").mkdir(parents=True, exist_ok=True)
 
-    # 1. 复制入口页与静态资源
-    shutil.copy2(ROOT / "index.html", DIST_DIR / "index.html")
+    # 1. 复制静态资源并计算短哈希，确保每次更新手机/电脑浏览器立刻拉取最新 CSS/JS
+    hashes: dict[str, str] = {}
     for item in sorted((ROOT / "static").iterdir()):
         if item.is_file():
             shutil.copy2(item, DIST_DIR / "static" / item.name)
+            hashes[item.name] = _short_hash(item)
+
+    index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+    index_html = re.sub(
+        r'((?:href|src)="static/)([^"?]+)(")',
+        lambda m: f"{m.group(1)}{m.group(2)}?v={hashes[m.group(2)]}{m.group(3)}"
+        if m.group(2) in hashes
+        else m.group(0),
+        index_html,
+    )
+    (DIST_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
     # 2. 打包全部公开内容为纯 ASCII 路径的 data/content.json（绝不包含用户个人日记/测评 JSON）
     content_map: dict[str, str] = {}

@@ -72,7 +72,10 @@ function setFontSize(size, silent) {
 
 function toggleComfortMenu() {
   const pop = document.getElementById('comfortPopover');
-  if (pop) pop.hidden = !pop.hidden;
+  if (pop) {
+    pop.hidden = !pop.hidden;
+    if (!pop.hidden) closeMobileNav();
+  }
 }
 
 document.addEventListener('click', e => {
@@ -154,17 +157,39 @@ function openPage(page, id) {
   }
 }
 
+function closeMobileNav() {
+  const nav = document.getElementById('nav');
+  const toggle = document.getElementById('navToggle');
+  if (nav) nav.classList.remove('open');
+  if (toggle) {
+    toggle.textContent = '☰';
+    toggle.setAttribute('aria-expanded', 'false');
+  }
+}
+
 document.addEventListener('click', e => {
   const link = e.target.closest('a[data-page]');
   if (link) {
     e.preventDefault();
     openPage(link.dataset.page, link.dataset.id || null);
-    document.getElementById('nav').classList.remove('open');
+    closeMobileNav();
+    return;
+  }
+  const nav = document.getElementById('nav');
+  const toggle = document.getElementById('navToggle');
+  if (nav && nav.classList.contains('open') && !nav.contains(e.target) && !toggle.contains(e.target)) {
+    closeMobileNav();
   }
 });
 
 document.getElementById('navToggle').addEventListener('click', () => {
-  document.getElementById('nav').classList.toggle('open');
+  const nav = document.getElementById('nav');
+  const toggle = document.getElementById('navToggle');
+  const isOpen = nav.classList.toggle('open');
+  toggle.textContent = isOpen ? '✕' : '☰';
+  toggle.setAttribute('aria-expanded', String(isOpen));
+  const pop = document.getElementById('comfortPopover');
+  if (isOpen && pop) pop.hidden = true;
 });
 
 /* ---------------- 个人状态初始化与首页仪表盘 ---------------- */

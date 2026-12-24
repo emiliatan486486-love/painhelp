@@ -4,9 +4,44 @@
    ===================================================================== */
 
 let rescueTab = 'breath';
-let breathState = { running: false, timer: null, pattern: '446', stepIdx: 0, secLeft: 0, cycles: 0 };
+let breathState = { running: false, timer: null, pattern: '446', stepIdx: 0, secLeft: 0, cycles: 0, audio: false };
 let rainStep = 0;
 let groundChecked = {};
+let rescueAudioCtx = null;
+
+function playGentleBreathCue(stepIdx) {
+  if (!breathState.audio) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!rescueAudioCtx) rescueAudioCtx = new AudioCtx();
+    if (rescueAudioCtx.state === 'suspended') rescueAudioCtx.resume();
+    const now = rescueAudioCtx.currentTime;
+    const osc = rescueAudioCtx.createOscillator();
+    const gain = rescueAudioCtx.createGain();
+    // 吸气：柔和温暖中音；停留：极轻；呼气：更低沉放松音
+    const freqs = [261.6, 329.6, 196.0];
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freqs[stepIdx] || 220, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(stepIdx === 1 ? 0.025 : 0.055, now + 0.18);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+    osc.connect(gain);
+    gain.connect(rescueAudioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 1.2);
+  } catch (e) { /* 忽略音频权限限制 */ }
+}
+
+function toggleRescueBreathAudio() {
+  breathState.audio = !breathState.audio;
+  const btn = document.getElementById('rescueAudioBtn');
+  if (btn) {
+    btn.classList.toggle('active', breathState.audio);
+    btn.textContent = breathState.audio ? '闭眼提示音：开' : '闭眼提示音：关';
+  }
+  if (breathState.audio) playGentleBreathCue(0);
+}
 
 const BREATH_PATTERNS = {
   '446': {
@@ -92,6 +127,7 @@ function renderRescueBody() {
           ${Object.keys(BREATH_PATTERNS).map(k => `
             <button class="rescue-tab ${breathState.pattern === k ? 'active' : ''}" onclick="setBreathPattern('${k}')">${BREATH_PATTERNS[k].name}</button>
           `).join('')}
+          <button class="rescue-tab ${breathState.audio ? 'active' : ''}" id="rescueAudioBtn" onclick="toggleRescueBreathAudio()" title="开启后可闭上眼睛，听柔和低音提示吸气与呼气">${breathState.audio ? '闭眼提示音：开' : '闭眼提示音：关'}</button>
         </div>
         <div class="breath-orb-wrap">
           <div class="breath-orb" id="rescueOrb">
@@ -99,8 +135,8 @@ function renderRescueBody() {
             <div class="breath-orb-sec" id="rescueOrbSec">点击开始</div>
           </div>
         </div>
-        <div class="breath-sub" id="rescueBreathHint">不用费力阅读文字，只需把目光放在圆球上，跟着它慢慢呼吸 3~5 轮。</div>
-        <div style="display:flex;gap:10px;justify-content:center">
+        <div class="breath-sub" id="rescueBreathHint">畏光不想盯屏幕？点上方开启「闭眼提示音」，闭上眼跟着柔和音调慢呼吸 3~5 轮。</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
           <button class="btn btn-calm" id="rescueBreathBtn" onclick="toggleBreath()">开始呼吸引导</button>
           <button class="rescue-close" onclick="switchRescueTab('rain', document.querySelector('.rescue-tab[data-rtab=rain]'))">下一步：R.A.I.N. 观察 →</button>
         </div>
@@ -158,10 +194,10 @@ function renderRescueBody() {
         <h4 style="color:#a8dccd">如果你此刻情绪非常绝望，甚至有伤害自己的念头</h4>
         <p style="color:#ccc1b3;font-size:0.9rem">你不需要一个人扛过这一刻。打一通电话，让另一个真实的人陪你度过这阵波峰：</p>
         <div class="hotline-grid">
-          <div class="hotline-card"><small>全国 24 小时希望热线</small><b>400-161-9995</b></div>
-          <div class="hotline-card"><small>北京心理危机干预热线</small><b>010-82951332</b></div>
-          <div class="hotline-card"><small>全国统一心理援助热线</small><b>12356</b></div>
-          <div class="hotline-card"><small>医疗紧急救助</small><b>120</b></div>
+          <a class="hotline-card" href="tel:4001619995"><small>全国 24 小时希望热线（点击拨打）</small><b>400-161-9995</b></a>
+          <a class="hotline-card" href="tel:01082951332"><small>北京心理危机干预热线</small><b>010-82951332</b></a>
+          <a class="hotline-card" href="tel:12356"><small>全国统一心理援助热线</small><b>12356</b></a>
+          <a class="hotline-card" href="tel:120"><small>医疗紧急救助</small><b>120</b></a>
         </div>
       </div>`;
   }
@@ -193,6 +229,7 @@ function runBreathStep() {
   const pat = BREATH_PATTERNS[breathState.pattern];
   const step = pat.steps[breathState.stepIdx];
   breathState.secLeft = step.sec;
+  playGentleBreathCue(breathState.stepIdx);
 
   const orb = document.getElementById('rescueOrb');
   const txt = document.getElementById('rescueOrbText');

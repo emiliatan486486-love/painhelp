@@ -3,7 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="慢性疼痛自助站 2.0：专为慢性疼痛与慢性头痛患者设计的低刺激疗愈空间。包含疼痛科学交互实验室、此刻发作急救舱、CBT与正念八周伴行、标准化测评与就诊摘要工具。">
+<meta name="theme-color" content="#faf6f0" id="metaThemeColor">
+<meta name="description" content="慢性疼痛自助站：专为慢性疼痛与慢性头痛患者设计的低刺激疗愈空间。包含 12 篇现代疼痛科学知识库、21 篇 PubMed 核验循证文献、疼痛科学交互实验室、此刻发作急救舱、CBT 与正念八周伴行、标准化测评与就诊摘要工具。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="慢性疼痛自助站 · 知识、实验与陪伴">
+<meta property="og:description" content="疼痛是真的，希望也是真的。现代疼痛神经科学、PubMed 循证文献库、交互原理实验与零上传本地自助工具。">
 <title>慢性疼痛自助站 · 知识、实验与陪伴</title>
 <link rel="stylesheet" href="static/style.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%23b2542d'/><text x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='serif'>愈</text></svg>">
@@ -27,6 +31,7 @@
     <nav class="main-nav" id="nav" aria-label="主导航">
       <a class="nav-link active" data-page="home">首页</a>
       <a class="nav-link" data-page="learn">知识库</a>
+      <a class="nav-link" data-page="literature">循证文献</a>
       <a class="nav-link" data-page="lab">科学实验</a>
       <a class="nav-link" data-page="tools">自助工作台</a>
       <a class="nav-link" data-page="assess">测评表</a>
@@ -79,7 +84,7 @@
       <div class="hero-badge">
         <span>致每一个与疼痛共处的你</span>
         <span class="dot">·</span>
-        <span>v2.0 疗愈工作台</span>
+        <span>v2.5 循证疗愈空间</span>
       </div>
       <h1>疼痛是真的，<br><em>希望也是真的</em></h1>
       <p class="lead">这是一个为慢性疼痛与慢性头痛患者而建的自助站。这里没有"忍一忍就好"，只有现代疼痛神经科学、可交互的原理实验、经过验证的自助工具，和一个同样在疼的同路人。</p>
@@ -147,21 +152,21 @@
     </div>
   </section>
 
-  <!-- 全站六大模块导览 -->
+  <!-- 全站核心模块导览 -->
   <section class="section section-tinted">
     <div class="container">
-      <h2 class="section-title">本站的六个核心空间</h2>
-      <p class="section-sub">理解机制 → 看见规律 → 实操练习 → 长期追踪 → 真实陪伴。</p>
+      <h2 class="section-title">本站的核心空间</h2>
+      <p class="section-sub">理解机制 → 查证论文 → 亲手实验 → 实操练习 → 长期追踪 → 真实陪伴。</p>
       <div class="grid-3">
         <a class="card nav-card" href="#" data-page="learn">
           <div class="card-kicker">01 · 学习地图</div>
-          <h3>知识库（11 篇）</h3>
-          <p>按 4 个阶段编排：从疼痛神经科学、中枢敏化，到核心实操 <b>CBT 与正念</b>，再到用药、作息与亲友陪伴。</p>
+          <h3>知识库（12 篇）</h3>
+          <p>按 4 个阶段编排：从疼痛神经科学、中枢敏化，到 <b>CBT、正念与前沿 PRT/EAET</b>，再到用药、作息与亲友陪伴。</p>
         </a>
         <a class="card nav-card" href="#" data-page="lab">
           <div class="card-kicker">02 · 互动演示</div>
           <h3>疼痛科学实验室</h3>
-          <p>把现代疼痛预测加工理论做成可拖动滑块的互动模型，直观理解「警报阈值」与「痛-恐-避循环」。</p>
+          <p>3 个互动实验：拖动滑块体验「大脑警报器」、探索「痛-恐-避循环」与「预期效应滤镜」。</p>
         </a>
         <a class="card nav-card" href="#" data-page="tools">
           <div class="card-kicker">03 · 行动工具</div>
@@ -181,9 +186,18 @@
         <a class="card nav-card" href="#" data-page="books">
           <div class="card-kicker">06 · 深度阅读</div>
           <h3>书库精读</h3>
-          <p>知识即镇痛。精读《疼痛的真相》全书导读与选书指南——疼痛是人体的保卫者，不是疾病探测仪。</p>
+          <p>知识即镇痛。《疼痛的真相》全书 12 章精读笔记、8 大经典实验速查、术语词典与 MINDSET 行动表。</p>
         </a>
       </div>
+
+      <a class="card lit-home-banner" href="#" data-page="literature">
+        <div class="lit-banner-main">
+          <div class="card-kicker">07 · PUBMED 核验循证文献库（21 篇顶刊）</div>
+          <h3>用真实医学论文，取代网络焦虑与偏方</h3>
+          <p>精选 <i>The Lancet</i>、<i>JAMA</i>、<i>JAMA Psychiatry</i>、<i>Science</i>、<i>Neuron</i> 与 <i>Cochrane</i> 里程碑论文，全部附中文人话解读、对病友的实用启示与 PubMed / DOI 原始查证链接。</p>
+        </div>
+        <span class="lit-banner-cta">进入循证文献库 →</span>
+      </a>
     </div>
   </section>
 
@@ -218,9 +232,38 @@
           <h2 class="section-title">知识库 · 四阶段学习地图</h2>
           <p class="section-sub">建议按阶段顺序阅读，每读完一篇可勾选「已读」追踪自己的学习进度。</p>
         </div>
-        <div class="learn-progress-pill" id="learnProgressPill">已读 0 / 11 篇</div>
+        <div class="learn-progress-pill" id="learnProgressPill">已读 0 / 12 篇</div>
       </div>
       <div id="learnStages"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ==================== 循证文献库 ==================== -->
+<div id="page-literature" hidden>
+  <section class="section">
+    <div class="container">
+      <div class="page-head-row">
+        <div>
+          <h2 class="section-title">循证文献库 · PubMed 核验顶刊精选</h2>
+          <p class="section-sub">每篇文献的期刊、年份、PMID 与 DOI 均经核验，可直接跳转 PubMed 或 DOI 查证原文。帮你用可靠证据对抗恐吓式营销与网络谣言。</p>
+        </div>
+        <div class="learn-progress-pill" id="litCountStat">共 21 篇核验文献</div>
+      </div>
+
+      <div class="lit-toolbar">
+        <div class="lit-search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="search" id="litSearchInput" placeholder="检索文献：PRT / 偏头痛 / MOH / 睡眠 / Cochrane / JAMA / Lancet…" oninput="filterLiterature(this.value)">
+        </div>
+        <div class="lit-cats" id="litCats"></div>
+      </div>
+
+      <div id="litList" class="lit-list"></div>
+
+      <div class="callout callout-info" style="margin-top:24px">
+        <p style="margin:0"><b>循证阅读提示：</b>随机对照试验（RCT）与系统综述反映的是「群体平均疗效」，个体差异真实存在。文献解读用于帮助你与医生更充分地沟通，不能替代个体化临床诊疗。</p>
+      </div>
     </div>
   </section>
 </div>
@@ -234,9 +277,15 @@
       </div>
       <div class="reader-meta-actions">
         <span class="meta-chip" id="articleReadTime">约 5 分钟</span>
+        <button class="btn btn-small btn-ghost" onclick="shareCurrentPage()">分享本页</button>
         <button class="btn btn-small btn-ghost" id="markReadBtn" onclick="toggleCurrentArticleRead()">标记为已读</button>
       </div>
     </div>
+
+    <details class="mobile-toc" id="mobileArticleToc" hidden>
+      <summary>本文目录（点击快速跳转）</summary>
+      <div id="mobileArticleTocBody"></div>
+    </details>
 
     <div class="reader-layout">
       <article class="reader-main">
@@ -549,6 +598,7 @@
       <div class="footer-title">核心空间</div>
       <div class="footer-links">
         <a href="#" data-page="learn">知识库学习地图</a>
+        <a href="#" data-page="literature">循证文献库 (21 篇)</a>
         <a href="#" data-page="lab">疼痛科学实验室</a>
         <a href="#" data-page="tools">自助工作台</a>
         <a href="#" data-page="assess">标准化测评表</a>
@@ -570,7 +620,7 @@
     </div>
   </div>
   <div class="footer-note">
-    © 2026 慢性疼痛自助站 v2.0 ｜ 参考资料包括现代疼痛神经科学文献与《疼痛的真相》（蒙蒂·莱曼）等公开出版物 ｜
+    © 2026 慢性疼痛自助站 v2.5 ｜ 参考资料包括现代疼痛神经科学顶刊文献（PubMed 核验）与《疼痛的真相》（蒙蒂·莱曼）等公开出版物 ｜
     所有个人数据仅存于本机/浏览器，不上传服务器 ｜ 本站不提供医疗诊断，不销售任何药品或疗程。
   </div>
 </footer>
@@ -607,13 +657,14 @@
     </div>
     <div class="search-dialog-body" id="globalSearchResults">
       <div class="search-empty-hint">
-        支持检索全部 11 篇知识库文章、4 篇站主经历与 2 篇书库导读的<b>完整正文</b>。
+        支持检索全部 12 篇知识库文章、21 篇 PubMed 循证文献、4 篇站主经历与书库精读的<b>完整正文</b>。
         <div class="search-hot-tags">
           <span>试试搜：</span>
           <button class="chip-btn" onclick="quickSearch('中枢敏化')">中枢敏化</button>
+          <button class="chip-btn" onclick="quickSearch('PRT')">PRT 再处理</button>
           <button class="chip-btn" onclick="quickSearch('R.A.I.N.')">R.A.I.N.</button>
           <button class="chip-btn" onclick="quickSearch('过度使用')">药物过度使用</button>
-          <button class="chip-btn" onclick="quickSearch('红旗')">红旗症状</button>
+          <button class="chip-btn" onclick="quickSearch('Lancet')">Lancet 文献</button>
           <button class="chip-btn" onclick="quickSearch('睡眠')">睡眠</button>
         </div>
       </div>
@@ -621,11 +672,15 @@
   </div>
 </div>
 
+<!-- 返回顶部悬浮按钮 -->
+<button class="back-top-btn" id="backToTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="返回顶部" title="返回顶部">↑</button>
+
 <!-- 轻提示 Toast -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="static/my-api.js"></script>
 <script src="static/data.js"></script>
+<script src="static/literature.js"></script>
 <script src="static/lab.js"></script>
 <script src="static/rescue.js"></script>
 <script src="static/assess.js"></script>

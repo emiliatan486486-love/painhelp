@@ -17,6 +17,7 @@ const LEARN_ARTICLES = [
   { id: '疼痛与情绪', stage: 2, readMin: 4, title: '疼痛与情绪：一条双向车道', desc: '情绪是疼痛系统的合法输入。照顾情绪不是软弱，是治痛。', file: 'articles/疼痛与情绪.html' },
   { id: '认知行为疗法', stage: 3, readMin: 9, title: '认知行为疗法（CBT）自助手册', desc: '证据最充分的疼痛心理干预：思维记录、活动节奏、放松训练、分级暴露，含八周计划。', file: 'articles/认知行为疗法.html', star: true },
   { id: '正念练习', stage: 3, readMin: 8, title: '正念练习：与疼痛相处的系统训练', desc: '把"对抗"切换成"观察"：呼吸、身体扫描、R.A.I.N.、八周训练安排。', file: 'articles/正念练习.html', star: true },
+  { id: '疼痛再处理与前沿疗法', stage: 3, readMin: 7, title: '疼痛再处理与前沿疗法（PRT / EAET）', desc: '2021–2025 顶刊突破：伤害可塑性疼痛新分类、JAMA 疼痛再处理疗法五年随访、情绪表达疗法与躯体追踪实操。', file: 'articles/疼痛再处理与前沿疗法.html', star: true },
   { id: '药物治疗须知', stage: 4, readMin: 5, title: '药物治疗须知：用好武器，避开陷阱', desc: '不提供用药建议，但教你配合医生、避开药物过度使用的坑。', file: 'articles/药物治疗须知.html' },
   { id: '运动与作息', stage: 4, readMin: 5, title: '运动与作息：被低估的止痛药', desc: '规律运动与固定起床时间，效果常常不输药物。附一周方案。', file: 'articles/运动与作息.html' },
   { id: '就医指南', stage: 4, readMin: 6, title: '就医指南：怎么看病最有效', desc: '红旗症状、挂什么科、就诊准备、如何找靠谱的医生与心理咨询师。', file: 'articles/就医指南.html' },

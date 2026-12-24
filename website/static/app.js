@@ -4,7 +4,7 @@
    升级版自助工作台（日记/思维记录/八周计划/计时器/睡眠/就诊单）与备份
    ===================================================================== */
 
-const PAGES = ['home', 'learn', 'article', 'lab', 'assess', 'experience', 'tools', 'books'];
+const PAGES = ['home', 'learn', 'article', 'literature', 'lab', 'assess', 'experience', 'tools', 'books'];
 let currentPage = 'home';
 let currentArticleId = null;
 
@@ -43,6 +43,11 @@ function initComfort() {
 function setTheme(theme, silent) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('pain-v2-theme', theme);
+  const metaTheme = document.getElementById('metaThemeColor');
+  if (metaTheme) {
+    const themeHex = { warm: '#faf6f0', lowlight: '#171513', sage: '#f3f7f4' };
+    metaTheme.setAttribute('content', themeHex[theme] || '#faf6f0');
+  }
   document.querySelectorAll('[data-theme-pick]').forEach(b => {
     b.classList.toggle('active', b.dataset.themePick === theme);
   });
@@ -111,6 +116,9 @@ function openPage(page, id) {
     const a = LEARN_ARTICLES.find(x => x.id === id);
     document.title = (a ? a.title : '文章') + ' · 慢性疼痛自助站';
     if (a) loadArticle(a);
+  } else if (page === 'literature') {
+    document.title = '循证文献库 · 慢性疼痛自助站';
+    if (typeof initLiteraturePage === 'function') initLiteraturePage();
   } else if (page === 'lab') {
     document.title = '疼痛科学实验室 · 慢性疼痛自助站';
     initLab();
@@ -250,7 +258,7 @@ function renderHomeDashboard() {
     <div class="dash-cell">
       <span class="dash-label">最近一次测评</span>
       <div class="dash-value" style="font-size:1.1rem">${latestAssess ? escapeHtml(latestAssess.level) : '暂无测评'}</div>
-      <span class="dash-sub">${latestAssess ? `${latestAssess.formTitle} · ${latestAssess.scoreText}` : '<a href="#" data-page="assess">去做一次 2 分钟自评 →</a>'}</span>
+      <span class="dash-sub">${latestAssess ? `${latestAssess.formTitle} · ${latestAssess.scoreText}` : '<a href="#" data-page="assess" style="white-space:nowrap">去做一次 2 分钟自评 →</a>'}</span>
     </div>`;
 }
 
@@ -312,20 +320,28 @@ async function loadArticle(a) {
   }
   body.innerHTML = res.content;
 
-  // 提取 h2 / h3 生成目录
+  // 提取 h2 / h3 生成桌面右侧悬浮目录 + 手机折叠目录
   const headings = [...body.querySelectorAll('h2, h3')];
+  const mobileToc = document.getElementById('mobileArticleToc');
+  const mobileTocBody = document.getElementById('mobileArticleTocBody');
   if (toc) {
     if (!headings.length) {
       toc.innerHTML = '<div class="toc-title">本文目录</div><p style="font-size:0.8rem;color:var(--text-light)">暂无分级小标题</p>';
+      if (mobileToc) mobileToc.hidden = true;
     } else {
       headings.forEach((h, i) => { h.id = 'sec-' + i; });
-      toc.innerHTML = `
-        <div class="toc-title">本文目录</div>
+      const listHtml = `
         <ul class="toc-list">
           ${headings.map((h, i) => `
-            <li><a href="#sec-${i}" class="${h.tagName === 'H3' ? 'toc-h3' : ''}" onclick="scrollToHeading('sec-${i}', event)">${escapeHtml(h.textContent)}</a></li>
+            <li><a href="#sec-${i}" data-toc-id="sec-${i}" class="${h.tagName === 'H3' ? 'toc-h3' : ''}" onclick="scrollToHeading('sec-${i}', event)">${escapeHtml(h.textContent)}</a></li>
           `).join('')}
         </ul>`;
+      toc.innerHTML = `<div class="toc-title">本文目录</div>${listHtml}`;
+      if (mobileToc && mobileTocBody) {
+        mobileTocBody.innerHTML = listHtml;
+        mobileToc.open = false;
+        mobileToc.hidden = false;
+      }
     }
   }
 
@@ -347,8 +363,24 @@ async function loadArticle(a) {
 
 function scrollToHeading(id, ev) {
   if (ev) ev.preventDefault();
+  const mobileToc = document.getElementById('mobileArticleToc');
+  if (mobileToc) mobileToc.open = false;
   const el = document.getElementById(id);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function shareCurrentPage() {
+  const url = location.href;
+  const title = document.title;
+  if (navigator.share) {
+    navigator.share({ title, url }).catch(() => {});
+    return;
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(() => showToast('已复制本页链接，可直接发给亲友或病友 ✓')).catch(() => showToast('复制失败，请从地址栏复制'));
+  } else {
+    showToast('请从浏览器地址栏复制链接分享');
+  }
 }
 
 function updateMarkReadBtn(id) {
@@ -376,12 +408,26 @@ async function toggleCurrentArticleRead() {
 }
 
 window.addEventListener('scroll', () => {
+  const topBtn = document.getElementById('backToTopBtn');
+  if (topBtn) topBtn.classList.toggle('show', window.scrollY > 380);
+
   if (currentPage !== 'article') return;
   const bar = document.getElementById('readProgressBar');
   const h = document.documentElement;
   const max = h.scrollHeight - h.clientHeight;
   if (bar && max > 0) {
     bar.style.width = Math.min(100, Math.round((window.scrollY / max) * 100)) + '%';
+  }
+  // 桌面目录当前节高亮（Scroll Spy）
+  const headings = document.querySelectorAll('#articleBody h2[id], #articleBody h3[id]');
+  if (headings.length) {
+    let activeId = headings[0].id;
+    for (const hd of headings) {
+      if (hd.getBoundingClientRect().top <= 130) activeId = hd.id;
+    }
+    document.querySelectorAll('#articleToc a[data-toc-id]').forEach(a => {
+      a.classList.toggle('active', a.dataset.tocId === activeId);
+    });
   }
 }, { passive: true });
 
@@ -478,6 +524,17 @@ async function buildSearchIndex() {
     const r = await window.myAPI.readDataFile(b.detail);
     docs.push({ type: '书库', page: 'books', id: b.id, title: b.title, text: b.desc + ' ' + (r.ok ? stripHtml(r.content) : '') });
   }
+  if (typeof LITERATURE_PAPERS !== 'undefined') {
+    for (const p of LITERATURE_PAPERS) {
+      docs.push({
+        type: '循证文献',
+        page: 'literature',
+        id: p.id,
+        title: `${p.titleZh}（${p.journal}, ${p.year}）`,
+        text: `${p.titleEn} ${p.authors} PMID:${p.pmid} ${p.finding} ${p.takeaway}`
+      });
+    }
+  }
   searchIndexCache = docs;
   return docs;
 }
@@ -505,7 +562,7 @@ async function runGlobalSearch(raw) {
   const q = raw.trim();
   const out = document.getElementById('globalSearchResults');
   if (!q) {
-    out.innerHTML = `<div class="search-empty-hint">输入关键词即可检索全部 17 篇文档正文。</div>`;
+    out.innerHTML = `<div class="search-empty-hint">输入关键词即可检索全部知识库文章、21 篇 PubMed 循证文献、站主经历与书库精读。</div>`;
     return;
   }
   const docs = await buildSearchIndex();
@@ -530,11 +587,17 @@ async function runGlobalSearch(raw) {
     out.innerHTML = `<div class="search-empty-hint">没有找到与「${escapeHtml(q)}」相关的内容，试试“中枢敏化”“正念”“睡眠”“红旗”。</div>`;
     return;
   }
-  out.innerHTML = hits.map(h => `
-    <a class="search-hit" href="#" onclick="closeSearchModal();openPage('${h.page}', '${h.id.replace(/'/g, "\\'")}');return false;">
+  out.innerHTML = hits.map(h => {
+    const safeId = h.id.replace(/'/g, "\\'");
+    const clickAction = h.page === 'literature'
+      ? `closeSearchModal();focusLiteraturePaper('${safeId}');return false;`
+      : `closeSearchModal();openPage('${h.page}', '${safeId}');return false;`;
+    return `
+    <a class="search-hit" href="#" onclick="${clickAction}">
       <div class="search-hit-top"><b>${escapeHtml(h.title)}</b><span class="search-hit-type">${h.type}</span></div>
       <div class="search-hit-snippet">${h.hiSnippet}</div>
-    </a>`).join('');
+    </a>`;
+  }).join('');
 }
 
 document.addEventListener('keydown', e => {

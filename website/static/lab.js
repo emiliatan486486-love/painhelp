@@ -121,10 +121,18 @@ function initLab() {
         <div class="cycle-detail" id="cycleDetail"></div>
       </div>
     </div>
+
+    <!-- 实验三：预期效应与情境滤镜实验室 -->
+    <div class="lab-panel">
+      <h3>实验三：「同一份刺激，为什么有时 8 分、有时 2 分？」</h3>
+      <p class="tool-desc">源自牛津大学瑞芬太尼脑成像实验（Bingel &amp; Tracey, <i>Science Translational Medicine</i> 2011）与《疼痛的真相》第 3–4 章。假设你的颈肩/头部此刻发出<b>完全相同强度（45%）</b>的外周信号，切换下方 4 个情境开关，观察大脑如何向上放大或向下抑制它。</p>
+      <div id="contextFilterLab"></div>
+    </div>
   `;
 
   updateLabSimulation();
   renderCycleExplorer();
+  renderContextFilterLab();
 }
 
 function renderLabSlider(key, label, hint, isSafe) {
@@ -275,4 +283,98 @@ function renderCycleExplorer() {
 function selectCycleNode(id) {
   activeCycleId = id;
   renderCycleExplorer();
+}
+
+/* ---------------- 实验三：预期效应与情境滤镜 ---------------- */
+const CONTEXT_SWITCHES = [
+  {
+    key: 'expect',
+    title: '1. 对症状的预期与解读',
+    threat: { label: '恐吓式网查（“是不是脑子出大问题了？”）', delta: +1.6 },
+    safe: { label: '科学安全重评（“检查正常，是可逆的神经敏化”）', delta: -1.1 }
+  },
+  {
+    key: 'attention',
+    title: '2. 注意力旋钮方向',
+    threat: { label: '反复紧盯痛处，每 5 分钟评估一次几分', delta: +1.1 },
+    safe: { label: '温和投入轻度心流活动（播客 / 散步 / 手工）', delta: -0.9 }
+  },
+  {
+    key: 'social',
+    title: '3. 情绪与社会处境',
+    threat: { label: '孤立硬扛，自责“今天又废掉了”', delta: +1.0 },
+    safe: { label: '允许慢下来，和信任的人轻松聊会儿', delta: -0.8 }
+  },
+  {
+    key: 'body',
+    title: '4. 身体背景状态',
+    threat: { label: '连续熬夜 + 紧咬牙关耸肩', delta: +1.1 },
+    safe: { label: '睡够基线 + 松开下颌双肩与慢呼吸', delta: -0.9 }
+  }
+];
+
+const contextChoice = { expect: 'threat', attention: 'threat', social: 'threat', body: 'safe' };
+
+function toggleContextSwitch(key, mode) {
+  contextChoice[key] = mode;
+  renderContextFilterLab();
+}
+
+function renderContextFilterLab() {
+  const wrap = document.getElementById('contextFilterLab');
+  if (!wrap) return;
+
+  const basePain = 4.5;
+  let deltaSum = 0;
+  let safeCount = 0;
+  CONTEXT_SWITCHES.forEach(sw => {
+    const mode = contextChoice[sw.key];
+    deltaSum += sw[mode].delta;
+    if (mode === 'safe') safeCount++;
+  });
+  const finalPain = Math.max(0.8, Math.min(9.5, Math.round((basePain + deltaSum) * 10) / 10));
+  const diff = Math.round((finalPain - basePain) * 10) / 10;
+  const isAmp = diff > 0.2;
+  const isDamp = diff < -0.2;
+  const toneColor = finalPain >= 6.5 ? '#c4453c' : (finalPain <= 3.2 ? '#2c6a5c' : '#bd9024');
+  const pathwayLabel = isAmp
+    ? `威胁放大模式（脊髓闸门大开 +${diff.toFixed(1)} 分）`
+    : (isDamp ? `下行抑制模式（内源性镇痛激活 ${diff.toFixed(1)} 分）` : '信号接近中性传递');
+
+  wrap.innerHTML = `
+    <div class="ctx-lab-grid">
+      <div class="ctx-switches">
+        ${CONTEXT_SWITCHES.map(sw => `
+          <div class="ctx-row">
+            <div class="ctx-row-title">${sw.title}</div>
+            <div class="ctx-btn-pair">
+              <button type="button" class="ctx-opt ${contextChoice[sw.key] === 'threat' ? 'is-threat' : ''}" onclick="toggleContextSwitch('${sw.key}','threat')">${sw.threat.label}</button>
+              <button type="button" class="ctx-opt ${contextChoice[sw.key] === 'safe' ? 'is-safe' : ''}" onclick="toggleContextSwitch('${sw.key}','safe')">${sw.safe.label}</button>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="ctx-result-card">
+        <div class="ctx-stage-pill">固定不变的外周信号：4.5 / 10</div>
+        <div class="ctx-arrow">↓ 经过大脑情境滤镜（已启用 ${safeCount}/4 项安全线索） ↓</div>
+        <div class="ctx-score" style="color:${toneColor}">${finalPain.toFixed(1)} <small>/ 10</small></div>
+        <div class="ctx-pathway" style="color:${toneColor}">${pathwayLabel}</div>
+        <div class="ctx-meter">
+          <div class="ctx-meter-base" style="left:45%" title="原始外周输入 4.5"></div>
+          <div class="ctx-meter-fill" style="width:${Math.round(finalPain * 10)}%;background:${toneColor}"></div>
+        </div>
+        <p class="ctx-note">
+          ${isDamp
+            ? '当大脑接收到足够的安全预期、注意力转移与温和陪伴时，前额叶与脑干导水管周围灰质（PAG）会主动向下发送抑制信号，在脊髓层面把同一个输入调轻。'
+            : (isAmp
+              ? '尽管身体的原始输入完全没有增加，但负面预期（反安慰剂）、持续紧盯疼痛和透支状态会直接调高神经增益，让同一信号听起来刺耳得多。试着把左边几项切成右侧绿色安全模式！'
+              : '安全线索与威胁线索目前势均力敌。继续多切 1–2 个绿色开关，看看大脑的下行镇痛系统如何发力。')}
+        </p>
+        <div class="ctx-links">
+          <a class="btn btn-small btn-ghost" href="#" onclick="focusLiteraturePaper('bingel-2011-stm');return false;">查看牛津瑞芬太尼论文 →</a>
+          <a class="btn btn-small btn-ghost" href="#" onclick="focusLiteraturePaper('ashar-2022-prt');return false;">查看 PRT 临床试验 →</a>
+        </div>
+      </div>
+    </div>`;
 }

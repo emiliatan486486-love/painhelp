@@ -11,9 +11,20 @@ ARCHIVE_DIR = RELEASE_DIR / "archive"
 LATEST = RELEASE_DIR / "慢性疼痛自助站-v2.html"
 
 SUBDIRS = ("articles", "experience", "books")
-SCRIPTS = ("my-api.js", "data.js", "lab.js", "rescue.js", "assess.js", "app.js")
+SCRIPTS = ("my-api.js", "data.js", "literature.js", "lab.js", "rescue.js", "assess.js", "app.js")
 
 RELEASES = [
+    {
+        "version": "2.5",
+        "date": "2026-12-25",
+        "notes": [
+            "新增「循证文献库」：精选 21 篇 PubMed 核验顶刊论文（Lancet / JAMA / Science / Cochrane），支持分类筛选、站内全文检索、引用复制与原文查证",
+            "新增知识库文章《疼痛再处理与前沿疗法（PRT / EAET）》，并为全站核心文章补充 PubMed 核验文献联动",
+            "深度重构《疼痛的真相》全书 12 章可折叠精读指南、8 大经典科学实验速查、MINDSET 七领域表与核心术语词典",
+            "疼痛科学实验室新增「实验三：预期效应与情境滤镜实验室」；急救陪伴舱新增「闭眼呼吸引导暖音」与一键直拨危机热线",
+            "全面升级手机端视觉排版、文章折叠目录、分享本页、返回顶部按钮与主题状态栏配色",
+        ],
+    },
     {
         "version": "2.0",
         "date": "2026-12-06",
@@ -84,11 +95,11 @@ def main() -> None:
 
     index = swap(
         index,
-        "© 2026 慢性疼痛自助站 v2.0 ｜",
+        "© 2026 慢性疼痛自助站 v2.5 ｜",
         f"© 2026 慢性疼痛自助站 v{ver}（{date} 离线单文件版）｜",
     )
 
-    leftovers = re.findall(r'(?:src|href)="(?!#|data:)([^"]+)"', index)
+    leftovers = re.findall(r'(?:src|href)="(?!#|data:|https?://|tel:)([^"]+)"', index)
     if leftovers:
         raise SystemExit(f"ERROR: 仍存在外部资源引用: {leftovers}")
 

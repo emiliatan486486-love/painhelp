@@ -24,7 +24,29 @@ ALLOWED_EXTS = {".html", ".txt", ".md"}
 
 ROBOTS_TXT = """User-agent: *
 Allow: /
+Sitemap: https://painhelp.cc.cd/sitemap.xml
 """
+
+SITEMAP_XML = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://painhelp.cc.cd/</loc>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+</urlset>
+"""
+
+MANIFEST_JSON = {
+    "name": "慢性疼痛自助站 · 知识、实验与陪伴",
+    "short_name": "疼痛自助站",
+    "description": "专为慢性疼痛与慢性头痛患者设计的低刺激循证疗愈空间",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#faf6f0",
+    "theme_color": "#b2542d",
+    "lang": "zh-CN",
+}
 
 CF_HEADERS = """/*
   X-Content-Type-Options: nosniff
@@ -69,6 +91,11 @@ def main() -> None:
         else m.group(0),
         index_html,
     )
+    index_html = index_html.replace(
+        "</head>",
+        '<link rel="manifest" href="manifest.webmanifest">\n</head>',
+        1,
+    )
     (DIST_DIR / "index.html").write_text(index_html, encoding="utf-8")
 
     # 2. 打包全部公开内容为纯 ASCII 路径的 data/content.json（绝不包含用户个人日记/测评 JSON）
@@ -87,8 +114,12 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    # 3. 写入 Cloudflare Pages 辅助文件
+    # 3. 写入 Cloudflare / SEO / PWA 辅助文件
     (DIST_DIR / "robots.txt").write_text(ROBOTS_TXT, encoding="utf-8")
+    (DIST_DIR / "sitemap.xml").write_text(SITEMAP_XML, encoding="utf-8")
+    (DIST_DIR / "manifest.webmanifest").write_text(
+        json.dumps(MANIFEST_JSON, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     (DIST_DIR / "_headers").write_text(CF_HEADERS, encoding="utf-8")
 
     total_kb = sum(p.stat().st_size for p in DIST_DIR.rglob("*") if p.is_file()) // 1024
